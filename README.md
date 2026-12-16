@@ -55,7 +55,7 @@ captures/                  captures 390 et 1280 px (catalogue, fiche, panier, me
 
 ## Limites connues
 
-- Démo privée : pas de publication Pages/portfolio, pas de partage au commerçant, pas de campagne.
+- Démo de travail : aucun ajout au portfolio, aucun partage au commerçant, aucune campagne. Un aperçu public a été publié à la demande de Georges pour test : https://gincoder509-art.github.io/sandro-store-demo/
 - Panier local uniquement (localStorage `sandro-panye-v1`, repli mémoire si stockage indisponible),
   précalculs automatiques par ligne et total général ; aucune synchronisation serveur, aucun compte.
 - Pas de PWA ni promesse de fonctionnement hors connexion ; comportement hors ligne non testé.
@@ -63,4 +63,4 @@ captures/                  captures 390 et 1280 px (catalogue, fiche, panier, me
   bouton « Kopye mesaj la » tente le presse-papiers avec sélection manuelle en repli.
 - Les données restent fictives tant que les vrais tarifs, stocks et conditions ne sont pas confirmés
   par la boutique ; l'en-tête et chaque fiche portent la mention « Demo • Pri ak stock pou egzanp ».
-- Aucun déploiement n'a été effectué pour cette démo (aucun canal privé d'aperçu vérifié disponible).
+- L'aperçu public n'était pas prévu par le brief initial ; il a été déployé sur demande explicite de Georges et peut être retiré à tout moment.
