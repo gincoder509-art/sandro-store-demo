@@ -3,6 +3,7 @@
 (function () {
   const Core = window.SandroCore;
   const DATA_URL = 'data/catalogue.demo.json';
+  const CART_KEY = 'sandro-panye-v1';
 
   const PHOTO_DIMS = {
     'media/tenis-verts.webp': [920, 521],
@@ -19,10 +20,12 @@
   const state = {
     articles: [],
     loaded: false,
+    cart: [],
     filters: { query: '', categorie: 'tout', taille: 'tout', dispoSeulement: false },
     detail: { id: null, variant: null, qty: 1, photoIndex: 0, generatedMessage: null },
   };
   let cameFromGrid = false;
+  let messageReturnTarget = null;
 
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -63,6 +66,18 @@
     qtyLimit: $('detail-qty-limit'),
     detailSubtotal: $('detail-subtotal'),
     prepare: $('detail-prepare'),
+    detailAddCart: $('detail-add-cart'),
+    addCartStatus: $('add-cart-status'),
+    cartOpen: $('cart-open'),
+    cartCount: $('cart-count'),
+    cartDialog: $('cart-dialog'),
+    cartTitle: $('cart-title'),
+    cartClose: $('cart-close'),
+    cartEmpty: $('cart-empty'),
+    cartList: $('cart-list'),
+    cartTotal: $('cart-total'),
+    cartLimit: $('cart-limit'),
+    cartPrepare: $('cart-prepare'),
     messageDialog: $('message-dialog'),
     messageSummary: $('message-summary'),
     messageText: $('message-text'),
@@ -370,6 +385,9 @@
     els.prepare.disabled = !canPrepare;
     if (canPrepare) els.prepare.removeAttribute('aria-disabled');
     else els.prepare.setAttribute('aria-disabled', 'true');
+    els.detailAddCart.disabled = !canPrepare;
+    if (canPrepare) els.detailAddCart.removeAttribute('aria-disabled');
+    else els.detailAddCart.setAttribute('aria-disabled', 'true');
   }
 
   function renderDetail() {
@@ -395,6 +413,7 @@
     renderPhoto();
     renderVariants(article);
     els.qtyLimit.textContent = '';
+    els.addCartStatus.textContent = '';
     resetGeneratedMessage();
     updateDetailState();
   }
@@ -405,6 +424,7 @@
     state.detail.variant = libelle;
     state.detail.qty = Core.clampQty(article, libelle, state.detail.qty || 1);
     els.qtyLimit.textContent = '';
+    els.addCartStatus.textContent = '';
     resetGeneratedMessage();
     updateDetailState();
   }
@@ -422,8 +442,208 @@
     if (delta < 0 && state.detail.qty <= 1) return;
     state.detail.qty = Math.max(1, Math.min(disponible, state.detail.qty + delta));
     els.qtyLimit.textContent = '';
+    els.addCartStatus.textContent = '';
     resetGeneratedMessage();
     updateDetailState();
+  }
+
+  /* ---------- panier (localStorage + repli mémoire) ---------- */
+  function loadCart() {
+    try {
+      const raw = window.localStorage.getItem(CART_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      const seen = new Set();
+      const out = [];
+      parsed.forEach((it) => {
+        if (!it || typeof it.articleId !== 'string' || typeof it.variant !== 'string') return;
+        const article = articleById(it.articleId);
+        if (!article) return;
+        const v = Core.getVariant(article, it.variant);
+        if (!v || !(v.disponible > 0)) return;
+        const key = it.articleId + '::' + it.variant;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const qty = Math.min(Number(v.disponible), Math.max(1, Math.round(Number(it.qty)) || 1));
+        out.push({ articleId: it.articleId, variant: it.variant, qty: qty });
+      });
+      return out;
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveCart() {
+    try { window.localStorage.setItem(CART_KEY, JSON.stringify(state.cart)); } catch (err) {}
+  }
+
+  function cartItems() {
+    return state.cart.map((it) => {
+      const article = articleById(it.articleId);
+      const v = article ? Core.getVariant(article, it.variant) : null;
+      return article && v ? { article: article, variant: it.variant, qty: it.qty, disponible: Number(v.disponible) } : null;
+    }).filter(Boolean);
+  }
+
+  function cartCount() {
+    return state.cart.reduce((sum, it) => sum + it.qty, 0);
+  }
+
+  function updateCartCount() {
+    els.cartCount.textContent = String(cartCount());
+  }
+
+  function addSelectedToCart() {
+    const cur = currentDetail();
+    if (!cur) return;
+    const article = cur.article;
+    const variant = String(cur.variant);
+    const disponible = cur.disponible;
+    const qty = state.detail.qty;
+    if (disponible <= 0 || qty < 1) return;
+    let line = state.cart.find((it) => it.articleId === article.id && it.variant === variant);
+    const existing = line ? line.qty : 0;
+    if (existing >= disponible) {
+      const msg = 'Maksimòm nan panye a: ' + disponible + ' disponib pou ' + Core.variantLabel(article).toLowerCase() + ' sa a.';
+      els.addCartStatus.textContent = msg;
+      announce(msg);
+      return;
+    }
+    const add = Math.min(qty, disponible - existing);
+    if (line) line.qty = existing + add;
+    else state.cart.push({ articleId: article.id, variant: variant, qty: add });
+    saveCart();
+    updateCartCount();
+    if (els.cartDialog.open) renderCart();
+    let msg;
+    if (add === qty) {
+      msg = article.nom + ' (' + variant + ') ajoute nan panye a. Panye: ' + cartCount() + ' atik.';
+    } else {
+      msg = 'Ou ajoute ' + add + '; ou rive nan maksimòm ' + disponible + ' disponib. Panye: ' + cartCount() + ' atik.';
+    }
+    els.addCartStatus.textContent = msg;
+    announce(msg);
+  }
+
+  function stepCartQty(articleId, variant, delta) {
+    const line = state.cart.find((it) => it.articleId === articleId && it.variant === variant);
+    const article = articleById(articleId);
+    if (!line || !article) return;
+    const v = Core.getVariant(article, variant);
+    const max = v ? Number(v.disponible) : 0;
+    if (delta > 0 && line.qty >= max) {
+      const msg = 'Maksimòm: ' + max + ' disponib pou ' + article.nom + ' (' + variant + ').';
+      els.cartLimit.textContent = msg;
+      announce(msg);
+      return;
+    }
+    if (delta < 0 && line.qty <= 1) return;
+    line.qty = Math.max(1, Math.min(max, line.qty + delta));
+    els.cartLimit.textContent = '';
+    saveCart();
+    updateCartCount();
+    renderCart();
+  }
+
+  function removeCartItem(articleId, variant) {
+    const article = articleById(articleId);
+    state.cart = state.cart.filter((it) => !(it.articleId === articleId && it.variant === variant));
+    saveCart();
+    updateCartCount();
+    renderCart();
+    if (article) announce(article.nom + ' retire nan panye a.');
+  }
+
+  function renderCart() {
+    const items = cartItems();
+    els.cartList.textContent = '';
+    els.cartLimit.textContent = '';
+    const empty = items.length === 0;
+    els.cartEmpty.hidden = !empty;
+    els.cartList.hidden = empty;
+    els.cartPrepare.disabled = empty;
+    if (empty) {
+      els.cartTotal.textContent = '';
+      return;
+    }
+    const totals = Core.cartTotals(items);
+    items.forEach((it) => {
+      const article = it.article;
+      const variant = it.variant;
+      const qty = it.qty;
+      const li = document.createElement('li');
+      li.className = 'cart-item';
+
+      const name = document.createElement('div');
+      name.className = 'cart-item-name';
+      name.textContent = article.nom;
+
+      const meta = document.createElement('div');
+      meta.className = 'cart-item-meta';
+      meta.textContent = (article.reference ? 'Referans: ' + article.reference + ' · ' : '') +
+        Core.variantLabel(article) + ': ' + variant;
+
+      const unit = document.createElement('div');
+      unit.className = 'cart-item-unit';
+      unit.textContent = 'Pri inite: ' + Core.formatHTG(article.prixHTG) + ' (egzanp)';
+
+      const row = document.createElement('div');
+      row.className = 'cart-item-row';
+
+      const qtyControls = document.createElement('div');
+      qtyControls.className = 'qty-controls';
+
+      const minus = document.createElement('button');
+      minus.type = 'button';
+      minus.className = 'qty-btn';
+      minus.textContent = '−';
+      minus.setAttribute('aria-label', 'Diminye kantite ' + article.nom + ' ' + variant + ' nan panye a');
+      minus.disabled = qty <= 1;
+      minus.addEventListener('click', () => stepCartQty(article.id, variant, -1));
+
+      const val = document.createElement('span');
+      val.className = 'qty-value';
+      val.textContent = String(qty);
+      val.setAttribute('aria-label', 'Kantite ' + article.nom + ' ' + variant + ' : ' + qty);
+
+      const plus = document.createElement('button');
+      plus.type = 'button';
+      plus.className = 'qty-btn';
+      plus.textContent = '+';
+      plus.setAttribute('aria-label', 'Ogmantasyon kantite ' + article.nom + ' ' + variant + ' nan panye a');
+      plus.addEventListener('click', () => stepCartQty(article.id, variant, 1));
+
+      qtyControls.append(minus, val, plus);
+
+      const line = document.createElement('span');
+      line.className = 'cart-item-line';
+      line.textContent = 'Sous-total: ' + Core.formatHTG(Core.subtotalHTG(article, qty)) + ' (egzanp)';
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'cart-remove';
+      remove.textContent = 'Retire';
+      remove.setAttribute('aria-label', 'Retire ' + article.nom + ' ' + variant + ' nan panye a');
+      remove.addEventListener('click', () => removeCartItem(article.id, variant));
+
+      row.append(qtyControls, line, remove);
+      li.append(name, meta, unit, row);
+      els.cartList.appendChild(li);
+    });
+    els.cartTotal.textContent = 'Total jeneral (egzanp) : ' + Core.formatHTG(totals.totalHTG);
+  }
+
+  function openCart() {
+    renderCart();
+    if (typeof els.cartDialog.showModal === 'function') els.cartDialog.showModal();
+    else els.cartDialog.setAttribute('open', '');
+    if (els.cartTitle && els.cartTitle.focus) els.cartTitle.focus();
+  }
+
+  function closeCart() {
+    if (els.cartDialog.open) els.cartDialog.close();
+    else els.cartDialog.removeAttribute('open');
   }
 
   /* ---------- message dialog ---------- */
@@ -453,6 +673,26 @@
     summaryRow(els.messageSummary, 'Pri inite', Core.formatHTG(article.prixHTG) + ' (egzanp)');
     summaryRow(els.messageSummary, 'Sous-total', Core.formatHTG(Core.subtotalHTG(article, qty)) + ' (egzanp)');
 
+    messageReturnTarget = els.prepare;
+    els.messageText.value = text;
+    els.copyStatus.textContent = '';
+    if (typeof els.messageDialog.showModal === 'function') els.messageDialog.showModal();
+    else els.messageDialog.setAttribute('open', '');
+    els.messageText.focus();
+    els.messageText.setSelectionRange(0, 0);
+    els.messageText.scrollTop = 0;
+  }
+
+  function openCartMessage() {
+    const items = cartItems();
+    if (!items.length) return;
+    const totals = Core.cartTotals(items);
+    const text = Core.buildCartMessage(items);
+    els.messageSummary.textContent = '';
+    summaryRow(els.messageSummary, 'Atik', String(totals.count) + ' atik');
+    summaryRow(els.messageSummary, 'Total jeneral', Core.formatHTG(totals.totalHTG) + ' (egzanp)');
+    messageReturnTarget = els.cartOpen;
+    closeCart();
     els.messageText.value = text;
     els.copyStatus.textContent = '';
     if (typeof els.messageDialog.showModal === 'function') els.messageDialog.showModal();
@@ -568,6 +808,8 @@
       if (!data || !Array.isArray(data.articles)) throw new Error('done envalid');
       state.articles = data.articles;
       state.loaded = true;
+      state.cart = loadCart();
+      updateCartCount();
       els.loading.hidden = true;
       normalizeFilters();
       renderRoute();
@@ -621,10 +863,20 @@
   els.qtyMinus.addEventListener('click', () => stepQty(-1));
   els.qtyPlus.addEventListener('click', () => stepQty(1));
   els.prepare.addEventListener('click', openMessage);
+  els.detailAddCart.addEventListener('click', addSelectedToCart);
+  els.cartOpen.addEventListener('click', openCart);
+  els.cartClose.addEventListener('click', closeCart);
+  els.cartDialog.addEventListener('click', (e) => { if (e.target === els.cartDialog) closeCart(); });
+  els.cartDialog.addEventListener('close', () => { els.cartOpen.focus(); });
+  els.cartPrepare.addEventListener('click', openCartMessage);
   els.copy.addEventListener('click', copyMessage);
   els.messageClose.addEventListener('click', closeMessage);
   els.messageDialog.addEventListener('click', (e) => { if (e.target === els.messageDialog) closeMessage(); });
-  els.messageDialog.addEventListener('close', () => { if (state.detail.id && !els.prepare.disabled) els.prepare.focus(); });
+  els.messageDialog.addEventListener('close', () => {
+    const target = messageReturnTarget || els.prepare;
+    messageReturnTarget = null;
+    if (target && document.contains(target) && !target.disabled && target.offsetParent !== null) target.focus();
+  });
 
   bindImageFallback(els.detailMain, els.detailGalleryWrap, els.detailFallback);
 

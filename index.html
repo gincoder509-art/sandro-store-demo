@@ -14,7 +14,10 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="#koleksyon" aria-label="Sandro Store — lakay">SANDRO STORE</a>
-      <span class="demo-badge" role="note">Demo • Pri ak stock pou egzanp</span>
+      <div class="header-right">
+        <span class="demo-badge" role="note">Demo • Pri ak stock pou egzanp</span>
+        <button type="button" class="btn btn-secondary cart-trigger" id="cart-open" aria-haspopup="dialog" aria-controls="cart-dialog">Panye (<span id="cart-count">0</span>)</button>
+      </div>
     </div>
   </header>
 
@@ -143,6 +146,8 @@
             <p class="detail-total" id="detail-subtotal"></p>
 
             <button type="button" class="btn btn-primary btn-wide" id="detail-prepare">Prepare mesaj WhatsApp la</button>
+            <button type="button" class="btn btn-secondary btn-wide add-cart-btn" id="detail-add-cart">Ajoute nan panye a</button>
+            <p id="add-cart-status" class="add-cart-status" role="status" aria-live="polite"></p>
             <p class="detail-help">Pa gen mesaj ki p ap voye otomatikman. Ou kopye mesaj la epi ou deside.</p>
           </div>
         </div>
@@ -154,7 +159,22 @@
     <p>Sandro Store — demonstrasyon katalòg · Pri ak stock pou egzanp</p>
   </footer>
 
-  <dialog id="message-dialog" class="modal" aria-labelledby="message-dialog-title">
+  <dialog id="cart-dialog" class="modal" aria-labelledby="cart-title">
+    <div class="modal-head">
+      <h2 id="cart-title" tabindex="-1">Panye a</h2>
+      <button type="button" class="btn btn-secondary" id="cart-close">Fèmen</button>
+    </div>
+    <p id="cart-empty" class="state-message">Panye ou vid. Chwazi yon atik nan koleksyon an epi ajoute l.</p>
+    <ul id="cart-list" class="cart-list" aria-label="Atik nan panye a"></ul>
+    <p id="cart-total" class="cart-total"></p>
+    <p id="cart-limit" class="limit-message" role="status" aria-live="polite"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="cart-prepare">Prepare mesaj WhatsApp la</button>
+    </div>
+    <p class="message-reminder">Pri ak stock demonstrasyon : boutik la dwe konfime yo.</p>
+  </dialog>
+
+  <dialog id="message-dialog" class="modal" class="modal" aria-labelledby="message-dialog-title">
     <div class="modal-head">
       <h2 id="message-dialog-title">Mesaj WhatsApp la</h2>
       <button type="button" class="btn btn-secondary" id="message-close">Fèmen</button>

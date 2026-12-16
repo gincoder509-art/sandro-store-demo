@@ -1,7 +1,7 @@
 # Sandro Store — démo catalogue client (privée)
 
 Vitrine statique mobile d'abord, en créole haïtien naturel, pour montrer à Georges le parcours
-« trouver un article → choisir pointure/quantité → brouillon WhatsApp à copier ».
+« trouver un article → choisir pointure/quantité → ajouter au panier → brouillon WhatsApp à copier ».
 
 **Démo uniquement** : aucun tableau de bord, aucun compte, aucun paiement, aucune commande réelle,
 aucun envoi de message, aucun déploiement public. Les prix et stocks sont des exemples fictifs.
@@ -39,8 +39,8 @@ core.js                    logique pure testable (normalisation, filtres, stock,
 app.js                     rendu dynamique, routage par hash, panneaux, copie
 data/catalogue.demo.json   copie du jeu d'essai fourni (source : ../catalogue.demo.json)
 media/                     7 WebP fournis (copiés depuis ../media/)
-tests/core.test.cjs        tests unitaires Node
-captures/                  captures 390 et 1280 px (catalogue, fiche, message)
+tests/core.test.cjs        tests unitaires Node (filtres, stock, message simple et panier)
+captures/                  captures 390 et 1280 px (catalogue, fiche, panier, message)
 ```
 
 ## Données
@@ -56,7 +56,8 @@ captures/                  captures 390 et 1280 px (catalogue, fiche, message)
 ## Limites connues
 
 - Démo privée : pas de publication Pages/portfolio, pas de partage au commerçant, pas de campagne.
-- Pas de panier multi-produits (V1).
+- Panier local uniquement (localStorage `sandro-panye-v1`, repli mémoire si stockage indisponible),
+  précalculs automatiques par ligne et total général ; aucune synchronisation serveur, aucun compte.
 - Pas de PWA ni promesse de fonctionnement hors connexion ; comportement hors ligne non testé.
 - Le bouton « Prepare mesaj WhatsApp la » n'ouvre aucun WhatsApp : il prépare le texte et le
   bouton « Kopye mesaj la » tente le presse-papiers avec sélection manuelle en repli.

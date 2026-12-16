@@ -109,6 +109,36 @@
     return lines.join('\n');
   }
 
+  function cartTotals(items) {
+    var total = 0;
+    var count = 0;
+    (items || []).forEach(function (it) {
+      var line = Number(it.article.prixHTG) * Number(it.qty);
+      total += line;
+      count += Number(it.qty);
+    });
+    return { totalHTG: total, count: count };
+  }
+
+  function buildCartMessage(items) {
+    var lines = ['Bonjour Sandro Store,', '', 'Mwen enterese nan atik sa yo:'];
+    var totals = cartTotals(items);
+    (items || []).forEach(function (it) {
+      var a = it.article;
+      lines.push('- ' + a.nom);
+      if (a.reference) lines.push('  Referans: ' + a.reference);
+      lines.push('  ' + variantLabel(a) + ': ' + it.variant);
+      lines.push('  Kantite: ' + it.qty);
+      lines.push('  Pri inite: ' + formatHTG(a.prixHTG) + ' (egzanp)');
+      lines.push('  Sous-total: ' + formatHTG(Number(a.prixHTG) * Number(it.qty)) + ' (egzanp)');
+    });
+    lines.push('');
+    lines.push('Total jeneral: ' + formatHTG(totals.totalHTG) + ' (egzanp)');
+    lines.push('');
+    lines.push('Pri ak stock demonstrasyon : boutik la dwe konfime yo.');
+    return lines.join('\n');
+  }
+
   return {
     normalize: normalize,
     formatHTG: formatHTG,
@@ -121,6 +151,8 @@
     availableLabel: availableLabel,
     subtotalHTG: subtotalHTG,
     clampQty: clampQty,
-    buildMessage: buildMessage
+    buildMessage: buildMessage,
+    cartTotals: cartTotals,
+    buildCartMessage: buildCartMessage
   };
 });

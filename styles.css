@@ -133,6 +133,18 @@ button, input, textarea { font-family: inherit; }
   align-items: center;
   min-height: 44px;
 }
+.header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+@media (min-width: 720px) {
+  .header-inner { flex-wrap: nowrap; }
+  .header-right { width: auto; justify-content: flex-end; }
+}
 .demo-badge {
   display: inline-flex;
   align-items: center;
@@ -145,6 +157,9 @@ button, input, textarea { font-family: inherit; }
   color: var(--gold-light);
   background: rgba(217, 182, 110, 0.08);
 }
+.cart-trigger { min-height: 44px; padding: 8px 14px; font-size: 0.92rem; white-space: nowrap; }
+.add-cart-btn { margin-top: 8px; }
+.add-cart-status { min-height: 1.4em; font-size: 14px; color: var(--gold-light); margin-top: 6px; }
 
 main { min-height: 60vh; }
 
@@ -561,6 +576,17 @@ main { min-height: 60vh; }
   resize: vertical;
 }
 .message-reminder { font-size: 14px; color: var(--gold-light); margin: 10px 0; }
+.cart-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.cart-item { padding: 12px 0; border-top: 1px solid var(--line-soft); display: grid; gap: 6px; }
+.cart-item:first-child { border-top: 0; padding-top: 0; }
+.cart-item-name { font-family: var(--serif); font-size: 1.08rem; font-weight: 600; }
+.cart-item-meta { font-size: 13px; color: var(--text-soft); }
+.cart-item-unit { font-size: 14px; color: var(--ivory); }
+.cart-item-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cart-item-line { font-size: 14px; font-weight: 700; color: var(--gold-light); }
+.cart-remove { min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ivory); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.cart-remove:hover { border-color: var(--gold); }
+.cart-total { margin: 12px 0 0; font-weight: 700; font-size: 1.05rem; color: var(--gold-light); }
 .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .copy-status { min-height: 1.4em; margin-top: 8px; font-size: 14px; color: var(--ivory); }
 .modal-zoom { width: min(94vw, 760px); }
