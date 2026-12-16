@@ -1,0 +1,182 @@
+{
+  "isDemo": true,
+  "prixFictifs": true,
+  "stockFictif": true,
+  "devise": "HTG",
+  "whatsapp": null,
+  "articles": [
+    {
+      "id": "ccc-3",
+      "nom": "Tenis vèt",
+      "categorie": "tenis",
+      "reference": "CCC-3",
+      "prixHTG": 3500,
+      "variantes": [
+        {
+          "libelle": "39",
+          "disponible": 0
+        },
+        {
+          "libelle": "40",
+          "disponible": 1
+        },
+        {
+          "libelle": "41",
+          "disponible": 0
+        },
+        {
+          "libelle": "42",
+          "disponible": 2
+        },
+        {
+          "libelle": "43",
+          "disponible": 1
+        },
+        {
+          "libelle": "44",
+          "disponible": 0
+        }
+      ],
+      "photos": [
+        "media/tenis-verts.webp"
+      ]
+    },
+    {
+      "id": "d7148-42",
+      "nom": "Tenis blan ak zoranj",
+      "categorie": "tenis",
+      "reference": "D7148-42",
+      "prixHTG": 4500,
+      "variantes": [
+        {
+          "libelle": "40",
+          "disponible": 1
+        },
+        {
+          "libelle": "41",
+          "disponible": 0
+        },
+        {
+          "libelle": "42",
+          "disponible": 1
+        },
+        {
+          "libelle": "43",
+          "disponible": 0
+        },
+        {
+          "libelle": "44",
+          "disponible": 1
+        }
+      ],
+      "photos": [
+        "media/tenis-orange-avant.webp",
+        "media/tenis-orange-arriere.webp"
+      ]
+    },
+    {
+      "id": "y26a0525-hy",
+      "nom": "Tenis blan ak wouj",
+      "categorie": "tenis",
+      "reference": "Y26A0525-HY",
+      "prixHTG": 3950,
+      "variantes": [
+        {
+          "libelle": "40",
+          "disponible": 0
+        },
+        {
+          "libelle": "41",
+          "disponible": 1
+        },
+        {
+          "libelle": "42",
+          "disponible": 0
+        },
+        {
+          "libelle": "43",
+          "disponible": 2
+        },
+        {
+          "libelle": "44",
+          "disponible": 0
+        }
+      ],
+      "photos": [
+        "media/tenis-rouges.webp"
+      ]
+    },
+    {
+      "id": "34-7g188",
+      "nom": "Chemiz blan ak flè vèt",
+      "categorie": "chemiz",
+      "reference": "34-7G188",
+      "prixHTG": 1800,
+      "variantes": [
+        {
+          "libelle": "S",
+          "disponible": 0
+        },
+        {
+          "libelle": "M",
+          "disponible": 2
+        },
+        {
+          "libelle": "L",
+          "disponible": 1
+        },
+        {
+          "libelle": "XL",
+          "disponible": 0
+        }
+      ],
+      "photos": [
+        "media/chemise-fleurs-vertes.webp"
+      ]
+    },
+    {
+      "id": "34-7g1810",
+      "nom": "Chemiz twopikal woz",
+      "categorie": "chemiz",
+      "reference": "34-7G1810",
+      "prixHTG": 1900,
+      "variantes": [
+        {
+          "libelle": "S",
+          "disponible": 1
+        },
+        {
+          "libelle": "M",
+          "disponible": 1
+        },
+        {
+          "libelle": "L",
+          "disponible": 0
+        },
+        {
+          "libelle": "XL",
+          "disponible": 2
+        }
+      ],
+      "photos": [
+        "media/chemise-tropicale-rose.webp"
+      ]
+    },
+    {
+      "id": "bob-bleu",
+      "nom": "Bob ble a kawo",
+      "categorie": "akseswa",
+      "reference": null,
+      "prixHTG": 950,
+      "variantes": [
+        {
+          "libelle": "Yon sèl tay",
+          "disponible": 2
+        }
+      ],
+      "photos": [
+        "media/bob-carreaux-bleu.webp"
+      ]
+    }
+  ]
+}

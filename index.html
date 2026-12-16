@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sandro Store — Demo katalòg</title>
+  <meta name="description" content="Demo katalòg Sandro Store : jwenn yon atik, pri egzanp ak disponibilite, epi prepare yon mesaj WhatsApp.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111112'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' font-weight='bold' fill='%23F3CE76' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#koleksyon">Ale nan koleksyon an</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#koleksyon" aria-label="Sandro Store — lakay">SANDRO STORE</a>
+      <span class="demo-badge" role="note">Demo • Pri ak stock pou egzanp</span>
+    </div>
+  </header>
+
+  <main id="app">
+    <section id="view-grid" class="view" aria-labelledby="hero-title">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Sandro Store • Koleksyon an</p>
+          <h1 id="hero-title">Jwenn modèl ou, nan pointi pa w.</h1>
+          <p class="hero-text">Gade pri ak sa ki disponib san w pa bezwen mande nan gwoup la.</p>
+          <a class="btn btn-primary" id="cta-collection" href="#koleksyon">Wè koleksyon an</a>
+        </div>
+        <a class="hero-feature" id="hero-feature" href="#atik/d7148-42" aria-label="An vedèt : Tenis blan ak zoranj, gade fiche a">
+          <span class="hero-feature-media">
+            <img src="media/tenis-orange-avant.webp" width="920" height="466" alt="Tenis blan ak zoranj, vi devan" fetchpriority="high" decoding="async">
+          </span>
+          <span class="hero-feature-copy">
+            <span class="hero-feature-kicker">An vedèt</span>
+            <strong>Tenis blan ak zoranj</strong>
+            <span class="hero-feature-price">4 500 HTG <em>(egzanp)</em></span>
+          </span>
+        </a>
+      </section>
+
+      <section id="koleksyon" class="collection" aria-labelledby="collection-title">
+        <div class="collection-head">
+          <h2 id="collection-title">Koleksyon an</h2>
+          <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="filters" aria-label="Filtè yo">
+          <div class="field search-field">
+            <label for="search-input">Chèche</label>
+            <input id="search-input" type="search" name="search" autocomplete="off" placeholder="Non, kategori oswa referans">
+          </div>
+
+          <div class="filter-block">
+            <span class="filter-label" id="cat-label">Kategori</span>
+            <div class="chip-row" role="group" aria-labelledby="cat-label">
+              <button type="button" class="chip cat-btn is-active" data-cat="tout" aria-pressed="true">Tout</button>
+              <button type="button" class="chip cat-btn" data-cat="tenis" aria-pressed="false">Tenis</button>
+              <button type="button" class="chip cat-btn" data-cat="chemiz" aria-pressed="false">Chemiz</button>
+              <button type="button" class="chip cat-btn" data-cat="akseswa" aria-pressed="false">Akseswa</button>
+            </div>
+          </div>
+
+          <div class="filter-block" id="size-filter">
+            <span class="filter-label" id="size-label">Pointi</span>
+            <div class="chip-row size-row" role="group" aria-labelledby="size-label">
+              <button type="button" class="chip size-btn is-active" data-size="tout" aria-pressed="true">Tout pointi</button>
+              <button type="button" class="chip size-btn" data-size="39" aria-pressed="false">39</button>
+              <button type="button" class="chip size-btn" data-size="40" aria-pressed="false">40</button>
+              <button type="button" class="chip size-btn" data-size="41" aria-pressed="false">41</button>
+              <button type="button" class="chip size-btn" data-size="42" aria-pressed="false">42</button>
+              <button type="button" class="chip size-btn" data-size="43" aria-pressed="false">43</button>
+              <button type="button" class="chip size-btn" data-size="44" aria-pressed="false">44</button>
+            </div>
+          </div>
+
+          <div class="filter-block filter-actions">
+            <label class="switch" for="dispo-toggle">
+              <input type="checkbox" id="dispo-toggle">
+              <span>Disponib sèlman</span>
+            </label>
+            <button type="button" class="btn btn-secondary" id="reset-filters">Efase filtè yo</button>
+          </div>
+        </div>
+
+        <p id="size-note" class="filter-note" hidden>Filtè pointi a disponib sèlman pou tenis.</p>
+
+        <p id="loading-state" class="state-message" role="status">Nap chaje katalòg la…</p>
+
+        <div id="data-error" class="state-box" role="alert" hidden>
+          <p>Nou pa t ka chaje katalòg la.</p>
+          <button type="button" class="btn btn-primary" id="reload-data">Rechaje</button>
+        </div>
+
+        <ul id="product-grid" class="product-grid" aria-label="Atik yo"></ul>
+
+        <div id="empty-state" class="state-box" hidden>
+          <p>Pa gen atik ki matche ak filtè ou yo.</p>
+          <button type="button" class="btn btn-primary" id="empty-reset">Efase filtè yo</button>
+        </div>
+      </section>
+    </section>
+
+    <section id="view-detail" class="view detail-view" hidden aria-labelledby="detail-title">
+      <div class="detail-inner">
+        <button type="button" class="btn btn-secondary back-btn" id="detail-back">← Retounen nan koleksyon an</button>
+
+        <div class="detail-grid">
+          <div class="detail-gallery">
+            <div class="gallery-main-wrap">
+              <button type="button" class="gallery-main-btn" id="detail-zoom" aria-label="Agrandi foto a">
+                <img id="detail-gallery-main" src="" alt="" width="920" height="521" decoding="async">
+              </button>
+              <span class="media-fallback" hidden>Foto pa disponib</span>
+            </div>
+            <div id="detail-gallery-thumbs" class="gallery-thumbs" role="group" aria-label="Foto yo"></div>
+          </div>
+
+          <div class="detail-info">
+            <p class="detail-cat" id="detail-cat"></p>
+            <h1 id="detail-title"></h1>
+            <p class="detail-ref" id="detail-ref"></p>
+            <p class="detail-price" id="detail-price"></p>
+            <p class="detail-demo-note">Demo • Pri ak stock pou egzanp</p>
+
+            <div class="variant-block">
+              <h2 class="field-heading" id="variant-heading">Chwazi pointi</h2>
+              <div id="detail-variants" class="variant-grid" role="group" aria-labelledby="variant-heading"></div>
+            </div>
+
+            <p id="detail-availability" class="availability" role="status" aria-live="polite"></p>
+
+            <div class="qty-block">
+              <span class="field-heading" id="qty-label">Kantite</span>
+              <div class="qty-controls" role="group" aria-labelledby="qty-label">
+                <button type="button" class="qty-btn" id="detail-qty-minus" aria-label="Diminye kantite a">−</button>
+                <span class="qty-value" id="detail-qty-value" aria-live="polite">1</span>
+                <button type="button" class="qty-btn" id="detail-qty-plus" aria-label="Ogmantasyon kantite a">+</button>
+              </div>
+              <p id="detail-qty-limit" class="limit-message" role="status" aria-live="polite"></p>
+            </div>
+
+            <p class="detail-total" id="detail-subtotal"></p>
+
+            <button type="button" class="btn btn-primary btn-wide" id="detail-prepare">Prepare mesaj WhatsApp la</button>
+            <p class="detail-help">Pa gen mesaj ki p ap voye otomatikman. Ou kopye mesaj la epi ou deside.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Sandro Store — demonstrasyon katalòg · Pri ak stock pou egzanp</p>
+  </footer>
+
+  <dialog id="message-dialog" class="modal" aria-labelledby="message-dialog-title">
+    <div class="modal-head">
+      <h2 id="message-dialog-title">Mesaj WhatsApp la</h2>
+      <button type="button" class="btn btn-secondary" id="message-close">Fèmen</button>
+    </div>
+    <dl class="message-summary" id="message-summary"></dl>
+    <label class="message-label" for="message-text">Mesaj ou ka kopye</label>
+    <textarea id="message-text" class="message-text" rows="14" readonly></textarea>
+    <p class="message-reminder">Pri ak stock demonstrasyon : boutik la dwe konfime yo.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="copy-message">Kopye mesaj la</button>
+    </div>
+    <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="zoom-dialog" class="modal modal-zoom" aria-labelledby="zoom-title">
+    <div class="modal-head">
+      <h2 id="zoom-title">Foto a</h2>
+      <button type="button" class="btn btn-secondary" id="zoom-close">Fèmen</button>
+    </div>
+    <figure class="zoom-figure">
+      <img id="zoom-image" src="" alt="">
+      <figcaption id="zoom-caption"></figcaption>
+    </figure>
+  </dialog>
+
+  <p class="sr-status" id="announcer" role="status" aria-live="polite"></p>
+
+  <script src="core.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
