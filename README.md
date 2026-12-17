@@ -1,10 +1,12 @@
-# Sandro Store — démo catalogue client (privée)
+# Sandro Store — démo catalogue client (aperçu de test)
 
-Vitrine statique mobile d'abord, en créole haïtien naturel, pour montrer à Georges le parcours
-« trouver un article → choisir pointure/quantité → ajouter au panier → brouillon WhatsApp à copier ».
+Vitrine statique mobile d'abord, en créole haïtien naturel, habillée avec la maquette 06
+« Vitrin · Ble » validée par Georges. Elle montre le parcours « trouver un article → choisir
+mezi/quantité → ajouter au panier → brouillon WhatsApp à copier ».
 
 **Démo uniquement** : aucun tableau de bord, aucun compte, aucun paiement, aucune commande réelle,
-aucun envoi de message, aucun déploiement public. Les prix et stocks sont des exemples fictifs.
+aucun envoi de message. Les prix et stocks sont des exemples fictifs. Aperçu public de test publié
+à la demande de Georges : https://gincoder509-art.github.io/sandro-store-demo/
 
 ## Lancer localement
 
@@ -25,22 +27,24 @@ Aucun build, aucune dépendance externe, aucun appel réseau hors des fichiers l
 node --test tests/*.test.cjs
 ```
 
-Tests navigateur (Playwright + Chrome, hors dépôt) couvrant : recherche/filtres combinés, pointure
-et disponibilité par variante, fiche + galerie avant/arrière, quantités bornées, limite de stock,
-récapitulatif et message généré, copie, clavier/Échap et retour du focus, URL de fiche et
-rechargement, erreur image (fallback) et erreur data (recharger), 360/390/1280 px sans débordement.
+Tests navigateur (Playwright + Chrome, hors dépôt) couvrant : fidélité et mesures de la maquette 06
+à 430 px, recherche/filtres combinés, sélecteur « Mezi » réel et accessible, disponibilité par
+variante, fiche + galerie avant/arrière, taille conservée dans la fiche et après rechargement,
+quantités bornées, limite de stock, panier local et total, récapitulatif et message générés, copie,
+retour au panier depuis l'aperçu, clavier/Échap et retour du focus, URL de fiche et rechargement,
+erreur image (fallback) et erreur data (recharger), aucune requête tierce, 320/360/390/430/1280 px
+sans débordement.
 
 ## Structure
 
 ```
 index.html                 structure, vues grille + fiche, dialogues message et zoom
-styles.css                 direction artistique (noir charbon, or champagne, ivoire)
+styles.css                 direction artistique 06 « Vitrin · Ble » (papier #f3f4f5, encre #132234, accent #1648ad)
 core.js                    logique pure testable (normalisation, filtres, stock, message)
 app.js                     rendu dynamique, routage par hash, panneaux, copie
 data/catalogue.demo.json   copie du jeu d'essai fourni (source : ../catalogue.demo.json)
 media/                     7 WebP fournis (copiés depuis ../media/)
 tests/core.test.cjs        tests unitaires Node (filtres, stock, message simple et panier)
-captures/                  captures 390 et 1280 px (catalogue, fiche, panier, message)
 ```
 
 ## Données
@@ -64,3 +68,5 @@ captures/                  captures 390 et 1280 px (catalogue, fiche, panier, me
 - Les données restent fictives tant que les vrais tarifs, stocks et conditions ne sont pas confirmés
   par la boutique ; l'en-tête et chaque fiche portent la mention « Demo • Pri ak stock pou egzanp ».
 - L'aperçu public n'était pas prévu par le brief initial ; il a été déployé sur demande explicite de Georges et peut être retiré à tout moment.
+- La fidélité visuelle à la maquette 06 est vérifiée à 430 px CSS par comparaison avec la référence approuvée, conservée uniquement dans le dépôt privé.
+- Les deux derniers articles (tenis rouge, chemise verte) complètent le catalogue sous les quatre produits montrés dans la maquette, conformément à la consigne de la maquette 06.

@@ -5,19 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sandro Store — Demo katalòg</title>
   <meta name="description" content="Demo katalòg Sandro Store : jwenn yon atik, pri egzanp ak disponibilite, epi prepare yon mesaj WhatsApp.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111112'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' font-weight='bold' fill='%23F3CE76' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23132234'/%3E%3Ctext x='16' y='22' font-family='DejaVu Sans,sans-serif' font-size='16' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="v6">
+<div class="shell">
   <a class="skip-link" href="#koleksyon">Ale nan koleksyon an</a>
+
+  <div class="demo" role="note" aria-label="Démonstration — Vitrin Ble, maquette 06 sur 06">
+    <span>VITRIN · BLE</span><span>06 / 06</span>
+  </div>
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="wordmark" href="#koleksyon" aria-label="Sandro Store — lakay">SANDRO STORE</a>
-      <div class="header-right">
-        <span class="demo-badge" role="note">Demo • Pri ak stock pou egzanp</span>
-        <button type="button" class="btn btn-secondary cart-trigger" id="cart-open" aria-haspopup="dialog" aria-controls="cart-dialog">Panye (<span id="cart-count">0</span>)</button>
-      </div>
+      <a class="logo" href="#koleksyon" aria-label="Sandro Store — lakay">Sandro<small>STORE</small></a>
+      <button type="button" class="bag" id="cart-open" aria-haspopup="dialog" aria-controls="cart-dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>
+        <span>Panye</span> <span id="cart-count">0</span>
+      </button>
     </div>
   </header>
 
@@ -25,68 +30,52 @@
     <section id="view-grid" class="view" aria-labelledby="hero-title">
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">Sandro Store • Koleksyon an</p>
-          <h1 id="hero-title">Jwenn modèl ou, nan pointi pa w.</h1>
-          <p class="hero-text">Gade pri ak sa ki disponib san w pa bezwen mande nan gwoup la.</p>
-          <a class="btn btn-primary" id="cta-collection" href="#koleksyon">Wè koleksyon an</a>
+          <p class="k">Sandro Store / Koleksyon</p>
+          <h1 id="hero-title">Stil<br>chak jou.</h1>
+          <p class="hero-text">Gade modèl yo, chwazi mezi w.</p>
+          <a class="cta" id="cta-collection" href="#koleksyon">Gade koleksyon an ↗</a>
         </div>
-        <a class="hero-feature" id="hero-feature" href="#atik/d7148-42" aria-label="An vedèt : Tenis blan ak zoranj, gade fiche a">
-          <span class="hero-feature-media">
-            <img src="media/tenis-orange-avant.webp" width="920" height="466" alt="Tenis blan ak zoranj, vi devan" fetchpriority="high" decoding="async">
-          </span>
-          <span class="hero-feature-copy">
-            <span class="hero-feature-kicker">An vedèt</span>
-            <strong>Tenis blan ak zoranj</strong>
-            <span class="hero-feature-price">4 500 HTG <em>(egzanp)</em></span>
-          </span>
-        </a>
+        <img src="media/bob-carreaux-bleu.webp" width="712" height="950" alt="Bob ble a kawo" fetchpriority="high" decoding="async">
       </section>
 
-      <section id="koleksyon" class="collection" aria-labelledby="collection-title">
-        <div class="collection-head">
+      <section id="koleksyon" class="catalogue" aria-labelledby="collection-title">
+        <div class="title">
           <h2 id="collection-title">Koleksyon an</h2>
-          <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
+          <span id="result-count" class="count" role="status" aria-live="polite"></span>
         </div>
 
-        <div class="filters" aria-label="Filtè yo">
-          <div class="field search-field">
-            <label for="search-input">Chèche</label>
-            <input id="search-input" type="search" name="search" autocomplete="off" placeholder="Non, kategori oswa referans">
+        <div class="nav" role="group" aria-label="Kategori">
+          <button type="button" class="cat-btn is-active" data-cat="tout" aria-pressed="true">Tout</button>
+          <button type="button" class="cat-btn" data-cat="tenis" aria-pressed="false">Tenis</button>
+          <button type="button" class="cat-btn" data-cat="chemiz" aria-pressed="false">Chemiz</button>
+          <button type="button" class="cat-btn" data-cat="akseswa" aria-pressed="false">Akseswa</button>
+        </div>
+
+        <div class="controls">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 5 5"/></svg>
+            <label class="sr-only" for="search-input">Chèche yon atik</label>
+            <input id="search-input" type="search" name="search" autocomplete="off" placeholder="Chèche yon atik">
           </div>
 
-          <div class="filter-block">
-            <span class="filter-label" id="cat-label">Kategori</span>
-            <div class="chip-row" role="group" aria-labelledby="cat-label">
-              <button type="button" class="chip cat-btn is-active" data-cat="tout" aria-pressed="true">Tout</button>
-              <button type="button" class="chip cat-btn" data-cat="tenis" aria-pressed="false">Tenis</button>
-              <button type="button" class="chip cat-btn" data-cat="chemiz" aria-pressed="false">Chemiz</button>
-              <button type="button" class="chip cat-btn" data-cat="akseswa" aria-pressed="false">Akseswa</button>
+          <div class="size-filter" id="size-filter">
+            <button type="button" class="control-btn" id="size-toggle" aria-haspopup="listbox" aria-expanded="false" aria-controls="size-menu">Mezi ▾</button>
+            <div class="size-menu" id="size-menu" role="listbox" aria-label="Mezi" hidden>
+              <button type="button" class="size-btn is-active" role="option" data-size="tout" aria-selected="true">Tout mezi</button>
+              <button type="button" class="size-btn" role="option" data-size="39" aria-selected="false">39</button>
+              <button type="button" class="size-btn" role="option" data-size="40" aria-selected="false">40</button>
+              <button type="button" class="size-btn" role="option" data-size="41" aria-selected="false">41</button>
+              <button type="button" class="size-btn" role="option" data-size="42" aria-selected="false">42</button>
+              <button type="button" class="size-btn" role="option" data-size="43" aria-selected="false">43</button>
+              <button type="button" class="size-btn" role="option" data-size="44" aria-selected="false">44</button>
             </div>
           </div>
 
-          <div class="filter-block" id="size-filter">
-            <span class="filter-label" id="size-label">Pointi</span>
-            <div class="chip-row size-row" role="group" aria-labelledby="size-label">
-              <button type="button" class="chip size-btn is-active" data-size="tout" aria-pressed="true">Tout pointi</button>
-              <button type="button" class="chip size-btn" data-size="39" aria-pressed="false">39</button>
-              <button type="button" class="chip size-btn" data-size="40" aria-pressed="false">40</button>
-              <button type="button" class="chip size-btn" data-size="41" aria-pressed="false">41</button>
-              <button type="button" class="chip size-btn" data-size="42" aria-pressed="false">42</button>
-              <button type="button" class="chip size-btn" data-size="43" aria-pressed="false">43</button>
-              <button type="button" class="chip size-btn" data-size="44" aria-pressed="false">44</button>
-            </div>
-          </div>
-
-          <div class="filter-block filter-actions">
-            <label class="switch" for="dispo-toggle">
-              <input type="checkbox" id="dispo-toggle">
-              <span>Disponib sèlman</span>
-            </label>
-            <button type="button" class="btn btn-secondary" id="reset-filters">Efase filtè yo</button>
-          </div>
+          <button type="button" class="control-btn" id="dispo-toggle" aria-pressed="false">Disponib</button>
         </div>
 
-        <p id="size-note" class="filter-note" hidden>Filtè pointi a disponib sèlman pou tenis.</p>
+        <p id="size-note" class="filter-note" hidden>Filtè mezi a disponib sèlman pou tenis.</p>
+        <button type="button" class="reset-link" id="reset-filters" hidden>Efase filtè yo</button>
 
         <p id="loading-state" class="state-message" role="status">Nap chaje katalòg la…</p>
 
@@ -95,7 +84,7 @@
           <button type="button" class="btn btn-primary" id="reload-data">Rechaje</button>
         </div>
 
-        <ul id="product-grid" class="product-grid" aria-label="Atik yo"></ul>
+        <ul id="product-grid" class="grid" aria-label="Atik yo"></ul>
 
         <div id="empty-state" class="state-box" hidden>
           <p>Pa gen atik ki matche ak filtè ou yo.</p>
@@ -121,13 +110,13 @@
 
           <div class="detail-info">
             <p class="detail-cat" id="detail-cat"></p>
-            <h1 id="detail-title"></h1>
+            <h1 id="detail-title" tabindex="-1"></h1>
             <p class="detail-ref" id="detail-ref"></p>
             <p class="detail-price" id="detail-price"></p>
             <p class="detail-demo-note">Demo • Pri ak stock pou egzanp</p>
 
             <div class="variant-block">
-              <h2 class="field-heading" id="variant-heading">Chwazi pointi</h2>
+              <h2 class="field-heading" id="variant-heading">Chwazi mezi</h2>
               <div id="detail-variants" class="variant-grid" role="group" aria-labelledby="variant-heading"></div>
             </div>
 
@@ -148,7 +137,7 @@
             <button type="button" class="btn btn-primary btn-wide" id="detail-prepare">Prepare mesaj WhatsApp la</button>
             <button type="button" class="btn btn-secondary btn-wide add-cart-btn" id="detail-add-cart">Ajoute nan panye a</button>
             <p id="add-cart-status" class="add-cart-status" role="status" aria-live="polite"></p>
-            <p class="detail-help">Pa gen mesaj ki p ap voye otomatikman. Ou kopye mesaj la epi ou deside.</p>
+            <p class="detail-help">Nou p ap voye okenn mesaj otomatikman. Ou kopye mesaj la epi ou deside.</p>
           </div>
         </div>
       </div>
@@ -156,8 +145,9 @@
   </main>
 
   <footer class="site-footer">
-    <p>Sandro Store — demonstrasyon katalòg · Pri ak stock pou egzanp</p>
+    <p>Demo · Pri ak kantite ki parèt yo se egzanp.</p>
   </footer>
+</div>
 
   <dialog id="cart-dialog" class="modal" aria-labelledby="cart-title">
     <div class="modal-head">
@@ -174,7 +164,7 @@
     <p class="message-reminder">Pri ak stock demonstrasyon : boutik la dwe konfime yo.</p>
   </dialog>
 
-  <dialog id="message-dialog" class="modal" class="modal" aria-labelledby="message-dialog-title">
+  <dialog id="message-dialog" class="modal" aria-labelledby="message-dialog-title">
     <div class="modal-head">
       <h2 id="message-dialog-title">Mesaj WhatsApp la</h2>
       <button type="button" class="btn btn-secondary" id="message-close">Fèmen</button>

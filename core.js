@@ -24,7 +24,7 @@
 
   function variantLabel(article) {
     if (!article) return 'Varyant';
-    if (article.categorie === 'tenis') return 'Pointi';
+    if (article.categorie === 'tenis') return 'Mezi';
     if (article.categorie === 'chemiz') return 'Tay';
     return 'Varyant';
   }
@@ -79,7 +79,7 @@
   function availableLabel(article, libelle) {
     var v = getVariant(article, libelle);
     var n = v ? Number(v.disponible) : 0;
-    if (n <= 0) return article && article.categorie === 'tenis' ? 'Epize nan pointi sa a' : 'Epize nan tay sa a';
+    if (n <= 0) return article && article.categorie === 'tenis' ? 'Epize nan mezi sa a' : 'Epize nan tay sa a';
     if (n === 1) return article && article.categorie === 'tenis' ? 'Dènye pè a' : 'Dènye a disponib';
     return n + ' disponib';
   }

@@ -16,6 +16,7 @@
   };
 
   const CAT_LABELS = { tenis: 'Tenis', chemiz: 'Chemiz', akseswa: 'Akseswa' };
+  const DISPLAY_ORDER = ['d7148-42', 'ccc-3', 'bob-bleu', '34-7g1810', 'y26a0525-hy', '34-7g188'];
 
   const state = {
     articles: [],
@@ -25,6 +26,7 @@
     detail: { id: null, variant: null, qty: 1, photoIndex: 0, generatedMessage: null },
   };
   let cameFromGrid = false;
+  let gridReturnId = null;
   let messageReturnTarget = null;
 
   const $ = (id) => document.getElementById(id);
@@ -36,6 +38,8 @@
     sizeBtns: Array.from(document.querySelectorAll('.size-btn')),
     sizeFilter: $('size-filter'),
     sizeNote: $('size-note'),
+    sizeToggle: $('size-toggle'),
+    sizeMenu: $('size-menu'),
     dispo: $('dispo-toggle'),
     reset: $('reset-filters'),
     emptyReset: $('empty-reset'),
@@ -143,12 +147,33 @@
     els.sizeBtns.forEach((btn) => {
       const active = btn.dataset.size === f.taille;
       btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     const showSize = f.categorie === 'tout' || f.categorie === 'tenis';
     els.sizeFilter.hidden = !showSize;
-    els.sizeNote.hidden = showSize;
-    els.dispo.checked = f.dispoSeulement;
+    if (els.sizeNote) els.sizeNote.hidden = showSize;
+    if (els.sizeToggle) {
+      els.sizeToggle.textContent = f.taille === 'tout' ? 'Mezi ▾' : 'Mezi ' + f.taille + ' ▾';
+    }
+    if (!showSize) closeSizeMenu();
+    els.dispo.setAttribute('aria-pressed', f.dispoSeulement ? 'true' : 'false');
+    els.dispo.classList.toggle('is-active', f.dispoSeulement);
+    const hasActiveFilter = f.query.trim() !== '' || f.categorie !== 'tout' ||
+      (showSize && f.taille !== 'tout') || f.dispoSeulement;
+    els.reset.hidden = !hasActiveFilter;
+  }
+
+  function closeSizeMenu() {
+    if (!els.sizeMenu || !els.sizeToggle) return;
+    els.sizeMenu.hidden = true;
+    els.sizeToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function openSizeMenu() {
+    if (!els.sizeMenu || !els.sizeToggle) return;
+    els.sizeMenu.hidden = false;
+    els.sizeToggle.setAttribute('aria-expanded', 'true');
   }
 
   function applyFilters() {
@@ -165,6 +190,14 @@
   }
 
   /* ---------- grid ---------- */
+  function cardSizeLabel(article) {
+    if (article.categorie !== 'tenis') return 'Gade detay yo';
+    const sizes = (article.variantes || [])
+      .filter((v) => v.disponible > 0)
+      .map((v) => String(v.libelle));
+    return sizes.length ? 'Mezi ' + sizes.join(' · ') : 'Epize';
+  }
+
   function makeCard(article) {
     const stock = Core.cardStockState(article, state.filters.taille);
     const li = document.createElement('li');
@@ -173,10 +206,15 @@
     const link = document.createElement('a');
     link.className = 'card-link';
     link.href = '#atik/' + encodeURIComponent(article.id);
+    link.dataset.articleId = article.id;
+    const size = state.filters.taille;
+    if (article.categorie === 'tenis' && size !== 'tout' && Core.getVariant(article, size)) {
+      link.setAttribute('href', link.getAttribute('href') + '?mezi=' + encodeURIComponent(size));
+    }
     link.setAttribute('aria-label', article.nom + ' — ' + stock.label + ', gade fiche a');
 
     const media = document.createElement('div');
-    media.className = 'card-media';
+    media.className = 'pic card-media';
 
     const img = document.createElement('img');
     img.src = article.photos[0];
@@ -192,40 +230,38 @@
     fallback.textContent = 'Foto pa disponib';
     fallback.hidden = true;
     bindImageFallback(img, media, fallback);
-    media.append(img, fallback);
+
+    const badge = document.createElement('em');
+    badge.className = 'pic-badge stock-badge' + (stock.available ? '' : ' is-out');
+    badge.textContent = (stock.available ? 'Disponib' : 'Epize') + ' · Demo';
+    badge.setAttribute('aria-label', stock.label);
+    media.append(img, fallback, badge);
 
     const body = document.createElement('div');
-    body.className = 'card-body';
-
-    const cat = document.createElement('span');
-    cat.className = 'card-cat';
-    cat.textContent = CAT_LABELS[article.categorie] || article.categorie;
+    body.className = 'info card-body';
 
     const title = document.createElement('h3');
+    title.className = 'name';
     title.textContent = article.nom;
 
-    body.append(cat, title);
-
-    if (article.reference) {
-      const ref = document.createElement('p');
-      ref.className = 'card-ref';
-      ref.textContent = 'Referans: ' + article.reference;
-      body.appendChild(ref);
-    }
-
-    const price = document.createElement('p');
-    price.className = 'card-price';
+    const price = document.createElement('div');
+    price.className = 'price card-price';
     price.textContent = Core.formatHTG(article.prixHTG) + ' ';
     const priceEx = document.createElement('span');
-    priceEx.className = 'price-example';
+    priceEx.className = 'price-example sr-only';
     priceEx.textContent = '(egzanp)';
     price.appendChild(priceEx);
-    body.appendChild(price);
 
-    const badge = document.createElement('span');
-    badge.className = 'stock-badge' + (stock.available ? '' : ' is-out');
-    badge.textContent = stock.label;
-    body.appendChild(badge);
+    const sizeLine = document.createElement('div');
+    sizeLine.className = 'size';
+    sizeLine.textContent = cardSizeLabel(article);
+
+    const meta = document.createElement('span');
+    meta.className = 'sr-only';
+    meta.textContent = (CAT_LABELS[article.categorie] || article.categorie) +
+      (article.reference ? ' · Referans: ' + article.reference : '');
+
+    body.append(title, price, sizeLine, meta);
 
     link.append(media, body);
     li.appendChild(link);
@@ -263,12 +299,13 @@
     return { article, variant, vObj, disponible: vObj ? Number(vObj.disponible) : 0 };
   }
 
-  function showDetail(id) {
+  function showDetail(id, preferredSize) {
     const article = articleById(id);
     if (!article) { showGrid(); return; }
     state.detail = {
       id: id,
-      variant: defaultVariant(article),
+      variant: article.categorie === 'tenis' && preferredSize && Core.getVariant(article, preferredSize)
+        ? preferredSize : defaultVariant(article),
       qty: 1,
       photoIndex: 0,
       generatedMessage: null,
@@ -544,14 +581,22 @@
     saveCart();
     updateCartCount();
     renderCart();
+    const row = [...els.cartList.children].find((item) => item.dataset.articleId === articleId && item.dataset.variant === variant);
+    const control = row && row.querySelector(delta < 0 ? '.qty-decrease' : '.qty-increase');
+    const target = control && !control.disabled ? control : row && row.querySelector('.qty-increase');
+    if (target) target.focus({ preventScroll: true });
   }
 
   function removeCartItem(articleId, variant) {
+    const removedIndex = state.cart.findIndex((it) => it.articleId === articleId && it.variant === variant);
     const article = articleById(articleId);
     state.cart = state.cart.filter((it) => !(it.articleId === articleId && it.variant === variant));
     saveCart();
     updateCartCount();
     renderCart();
+    const remaining = els.cartList.children;
+    const nextRow = remaining[Math.max(0, Math.min(removedIndex, remaining.length - 1))];
+    (nextRow ? nextRow.querySelector('.cart-remove') : els.cartClose).focus({ preventScroll: true });
     if (article) announce(article.nom + ' retire nan panye a.');
   }
 
@@ -574,6 +619,8 @@
       const qty = it.qty;
       const li = document.createElement('li');
       li.className = 'cart-item';
+      li.dataset.articleId = article.id;
+      li.dataset.variant = variant;
 
       const name = document.createElement('div');
       name.className = 'cart-item-name';
@@ -596,7 +643,7 @@
 
       const minus = document.createElement('button');
       minus.type = 'button';
-      minus.className = 'qty-btn';
+      minus.className = 'qty-btn qty-decrease';
       minus.textContent = '−';
       minus.setAttribute('aria-label', 'Diminye kantite ' + article.nom + ' ' + variant + ' nan panye a');
       minus.disabled = qty <= 1;
@@ -609,7 +656,7 @@
 
       const plus = document.createElement('button');
       plus.type = 'button';
-      plus.className = 'qty-btn';
+      plus.className = 'qty-btn qty-increase';
       plus.textContent = '+';
       plus.setAttribute('aria-label', 'Ogmantasyon kantite ' + article.nom + ' ' + variant + ' nan panye a');
       plus.addEventListener('click', () => stepCartQty(article.id, variant, 1));
@@ -691,7 +738,7 @@
     els.messageSummary.textContent = '';
     summaryRow(els.messageSummary, 'Atik', String(totals.count) + ' atik');
     summaryRow(els.messageSummary, 'Total jeneral', Core.formatHTG(totals.totalHTG) + ' (egzanp)');
-    messageReturnTarget = els.cartOpen;
+    messageReturnTarget = els.cartPrepare;
     closeCart();
     els.messageText.value = text;
     els.copyStatus.textContent = '';
@@ -723,7 +770,7 @@
     }
     els.copyStatus.textContent = ok
       ? 'Mesaj kopye nan prese-papye a.'
-      : 'Kopye manyèlman: tèks la seleksyone, peze Ctrl+C (oswa Kòmand+C).';
+      : 'Tèks la seleksyone. Sou telefòn, peze lontan epi chwazi Kopye. Sou òdinatè, peze Ctrl+C oswa ⌘+C.';
   }
 
   function closeMessage() {
@@ -750,11 +797,12 @@
   }
 
   /* ---------- routing ---------- */
-  function parseDetailId() {
-    const hash = window.location.hash || '';
-    const m = hash.match(/^#atik\/(.+)$/);
-    if (!m) return null;
-    try { return decodeURIComponent(m[1]); } catch (err) { return null; }
+  function parseDetailRoute() {
+    const match = (window.location.hash || '').match(/^#atik\/([^?]+)(?:\?(.*))?$/);
+    if (!match) return null;
+    try {
+      return { id: decodeURIComponent(match[1]), size: new URLSearchParams(match[2] || '').get('mezi') };
+    } catch (err) { return null; }
   }
 
   function showGrid() {
@@ -774,13 +822,20 @@
 
   function renderRoute() {
     if (!state.loaded) return;
-    const id = parseDetailId();
-    if (id && articleById(id)) {
-      showDetail(id);
+    const detail = parseDetailRoute();
+    if (detail && articleById(detail.id)) {
+      showDetail(detail.id, detail.size);
     } else {
       cameFromGrid = false;
       showGrid();
-      if ((window.location.hash || '') === '#koleksyon') scrollToCollection();
+      const fromCard = gridReturnId;
+      gridReturnId = null;
+      const returnCard = fromCard && [...els.grid.querySelectorAll('.card-link')]
+        .find((link) => link.dataset.articleId === fromCard);
+      if (returnCard) {
+        returnCard.focus({ preventScroll: true });
+        returnCard.scrollIntoView({ block: 'nearest' });
+      } else if ((window.location.hash || '') === '#koleksyon') scrollToCollection();
     }
   }
 
@@ -806,7 +861,11 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (!data || !Array.isArray(data.articles)) throw new Error('done envalid');
-      state.articles = data.articles;
+      state.articles = data.articles.slice().sort((a, b) => {
+        const ia = DISPLAY_ORDER.indexOf(a.id);
+        const ib = DISPLAY_ORDER.indexOf(b.id);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
       state.loaded = true;
       state.cart = loadCart();
       updateCartCount();
@@ -826,7 +885,10 @@
   /* ---------- events ---------- */
   document.addEventListener('click', (event) => {
     const a = event.target.closest && event.target.closest('a[href^="#atik/"]');
-    if (a) cameFromGrid = !els.viewGrid.hidden;
+    if (a && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && !els.viewGrid.hidden) {
+      cameFromGrid = true;
+      gridReturnId = a.dataset.articleId || null;
+    }
   });
 
   els.search.addEventListener('input', () => {
@@ -840,14 +902,30 @@
       applyFilters();
     });
   });
+  if (els.sizeToggle && els.sizeMenu) {
+    els.sizeToggle.addEventListener('click', () => {
+      if (els.sizeMenu.hidden) openSizeMenu(); else closeSizeMenu();
+    });
+    document.addEventListener('click', (event) => {
+      if (!els.sizeMenu.hidden && !els.sizeFilter.contains(event.target)) closeSizeMenu();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !els.sizeMenu.hidden) {
+        closeSizeMenu();
+        els.sizeToggle.focus();
+      }
+    });
+  }
   els.sizeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       state.filters.taille = btn.dataset.size;
+      closeSizeMenu();
       applyFilters();
+      els.sizeToggle.focus();
     });
   });
-  els.dispo.addEventListener('change', () => {
-    state.filters.dispoSeulement = els.dispo.checked;
+  els.dispo.addEventListener('click', () => {
+    state.filters.dispoSeulement = !state.filters.dispoSeulement;
     applyFilters();
   });
   els.reset.addEventListener('click', resetFilters);
@@ -867,7 +945,11 @@
   els.cartOpen.addEventListener('click', openCart);
   els.cartClose.addEventListener('click', closeCart);
   els.cartDialog.addEventListener('click', (e) => { if (e.target === els.cartDialog) closeCart(); });
-  els.cartDialog.addEventListener('close', () => { els.cartOpen.focus(); });
+  els.cartDialog.addEventListener('close', () => {
+    if (!els.cartDialog.open && !els.messageDialog.open && messageReturnTarget !== els.cartPrepare) {
+      els.cartOpen.focus();
+    }
+  });
   els.cartPrepare.addEventListener('click', openCartMessage);
   els.copy.addEventListener('click', copyMessage);
   els.messageClose.addEventListener('click', closeMessage);
@@ -875,7 +957,10 @@
   els.messageDialog.addEventListener('close', () => {
     const target = messageReturnTarget || els.prepare;
     messageReturnTarget = null;
-    if (target && document.contains(target) && !target.disabled && target.offsetParent !== null) target.focus();
+    if (target === els.cartPrepare) {
+      if (!els.cartDialog.open) openCart();
+      (els.cartPrepare.disabled ? els.cartClose : els.cartPrepare).focus();
+    } else if (target && document.contains(target) && !target.disabled && target.offsetParent !== null) target.focus();
   });
 
   bindImageFallback(els.detailMain, els.detailGalleryWrap, els.detailFallback);
