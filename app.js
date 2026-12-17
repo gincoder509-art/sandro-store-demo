@@ -21,6 +21,7 @@
   const state = {
     articles: [],
     loaded: false,
+    whatsapp: null,
     cart: [],
     filters: { query: '', categorie: 'tout', taille: 'tout', dispoSeulement: false },
     detail: { id: null, variant: null, qty: 1, photoIndex: 0, generatedMessage: null },
@@ -88,6 +89,8 @@
     copy: $('copy-message'),
     copyStatus: $('copy-status'),
     messageClose: $('message-close'),
+    whatsappOpen: $('whatsapp-open'),
+    whatsappFooter: $('whatsapp-footer'),
     zoomDialog: $('zoom-dialog'),
     zoomImage: $('zoom-image'),
     zoomCaption: $('zoom-caption'),
@@ -702,6 +705,43 @@
     dl.append(dt, dd);
   }
 
+  function updateWhatsAppUI() {
+    const number = Core.normalizeWhatsApp(state.whatsapp);
+    state.whatsapp = number || null;
+    const label = Core.formatWhatsApp(number);
+    if (els.whatsappFooter) {
+      if (number) {
+        els.whatsappFooter.textContent = label;
+        els.whatsappFooter.href = Core.buildWhatsAppUrl(number);
+        els.whatsappFooter.setAttribute('aria-label', 'Komand sou WhatsApp ' + label);
+        els.whatsappFooter.hidden = false;
+      } else {
+        els.whatsappFooter.hidden = true;
+        els.whatsappFooter.removeAttribute('href');
+      }
+    }
+    if (els.whatsappOpen) {
+      if (number) {
+        els.whatsappOpen.setAttribute('aria-label', 'Ouvri WhatsApp pou ' + label);
+      } else {
+        els.whatsappOpen.hidden = true;
+        els.whatsappOpen.href = '#';
+      }
+    }
+  }
+
+  function setWhatsAppMessage(text) {
+    if (!els.whatsappOpen) return;
+    const url = state.whatsapp ? Core.buildWhatsAppUrl(state.whatsapp, text) : '';
+    if (url) {
+      els.whatsappOpen.href = url;
+      els.whatsappOpen.hidden = false;
+    } else {
+      els.whatsappOpen.hidden = true;
+      els.whatsappOpen.href = '#';
+    }
+  }
+
   function openMessage() {
     const cur = currentDetail();
     if (!cur) return;
@@ -722,6 +762,7 @@
 
     messageReturnTarget = els.prepare;
     els.messageText.value = text;
+    setWhatsAppMessage(text);
     els.copyStatus.textContent = '';
     if (typeof els.messageDialog.showModal === 'function') els.messageDialog.showModal();
     else els.messageDialog.setAttribute('open', '');
@@ -741,6 +782,7 @@
     messageReturnTarget = els.cartPrepare;
     closeCart();
     els.messageText.value = text;
+    setWhatsAppMessage(text);
     els.copyStatus.textContent = '';
     if (typeof els.messageDialog.showModal === 'function') els.messageDialog.showModal();
     else els.messageDialog.setAttribute('open', '');
@@ -861,6 +903,8 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (!data || !Array.isArray(data.articles)) throw new Error('done envalid');
+      state.whatsapp = Core.normalizeWhatsApp(data.whatsapp) || null;
+      updateWhatsAppUI();
       state.articles = data.articles.slice().sort((a, b) => {
         const ia = DISPLAY_ORDER.indexOf(a.id);
         const ib = DISPLAY_ORDER.indexOf(b.id);

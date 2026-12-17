@@ -142,6 +142,7 @@
 
   <footer class="site-footer">
     <p>Demo · Pri ak kantite ki parèt yo se egzanp.</p>
+    <p class="footer-whatsapp">Komand sou WhatsApp : <a id="whatsapp-footer" href="#" target="_blank" rel="noopener noreferrer" hidden></a></p>
   </footer>
 </div>
 
@@ -169,8 +170,10 @@
     <label class="message-label" for="message-text">Mesaj ou ka kopye</label>
     <textarea id="message-text" class="message-text" rows="14" readonly></textarea>
     <p class="message-reminder">Pri ak stock demonstrasyon : boutik la dwe konfime yo.</p>
+    <p class="whatsapp-note">WhatsApp ap louvri ak mesaj la deja ekri. Ou voye l ou menm.</p>
     <div class="modal-actions">
-      <button type="button" class="btn btn-primary" id="copy-message">Kopye mesaj la</button>
+      <a class="btn btn-primary" id="whatsapp-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Ouvri WhatsApp</a>
+      <button type="button" class="btn btn-secondary" id="copy-message">Kopye mesaj la</button>
     </div>
     <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
   </dialog>

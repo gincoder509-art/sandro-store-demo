@@ -455,6 +455,9 @@ a { color: inherit; }
   color: var(--muted);
   font-size: 10px;
 }
+.site-footer p + p { margin-top: 4px; }
+.footer-whatsapp a { color: var(--accent); font-weight: 800; text-decoration: underline; }
+.whatsapp-note { font-size: 11px; color: var(--muted); margin: 10px 0; }
 
 /* ---------- Detail view (same palette) ---------- */
 .detail-view { padding: 20px 23px 40px; }

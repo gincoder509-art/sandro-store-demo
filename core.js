@@ -17,6 +17,28 @@
     return new Intl.NumberFormat('fr-FR').format(value) + ' HTG';
   }
 
+  function normalizeWhatsApp(number) {
+    var digits = String(number || '').replace(/[^\d]/g, '');
+    if (digits.length === 8) digits = '509' + digits;
+    if (digits.length < 11) return '';
+    return digits;
+  }
+
+  function formatWhatsApp(number) {
+    var d = normalizeWhatsApp(number);
+    if (!d) return '';
+    if (d.length === 11 && d.indexOf('509') === 0) {
+      return '+509 ' + d.slice(3, 5) + ' ' + d.slice(5, 7) + ' ' + d.slice(7);
+    }
+    return '+' + d;
+  }
+
+  function buildWhatsAppUrl(number, text) {
+    var d = normalizeWhatsApp(number);
+    if (!d) return '';
+    return 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : '');
+  }
+
   function getVariant(article, libelle) {
     if (!article || !Array.isArray(article.variantes)) return null;
     return article.variantes.find(function (v) { return String(v.libelle) === String(libelle); }) || null;
@@ -142,6 +164,9 @@
   return {
     normalize: normalize,
     formatHTG: formatHTG,
+    normalizeWhatsApp: normalizeWhatsApp,
+    formatWhatsApp: formatWhatsApp,
+    buildWhatsAppUrl: buildWhatsAppUrl,
     getVariant: getVariant,
     variantLabel: variantLabel,
     stockAny: stockAny,

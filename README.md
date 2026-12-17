@@ -53,7 +53,7 @@ captures/                  captures 390/430/1280 px, comparaison 430 px avec la 
 
 - `data/catalogue.demo.json` est la copie conforme de `../catalogue.demo.json` (six articles,
   variantes et stocks fictifs). Un seul jeu de données alimente grille, fiche et message.
-- `whatsapp` reste `null` : aucun lien `wa.me` n'est généré, aucun destinataire.
+- `whatsapp` contient le numéro confirmé par Georges pour les commandes : `50932249137` (+509 32 24 9137). Le lien `wa.me` ouvre WhatsApp avec le message prérempli ; rien n'est envoyé automatiquement.
 - Le stock n'est jamais chargé ailleurs que dans ce JSON d'exemple.
 - Les tailles visibles sur certaines photos ne sont pas confirmées par le vendeur.
 - Les photos ne sont ni modifiées ni recadrées par le code ; le filigrane de la paire rouge reste.
@@ -67,8 +67,9 @@ captures/                  captures 390/430/1280 px, comparaison 430 px avec la 
 - Panier local uniquement (localStorage `sandro-panye-v1`, repli mémoire si stockage indisponible),
   précalculs automatiques par ligne et total général ; aucune synchronisation serveur, aucun compte.
 - Pas de PWA ni promesse de fonctionnement hors connexion ; comportement hors ligne non testé.
-- Le bouton « Prepare mesaj WhatsApp la » n'ouvre aucun WhatsApp : il prépare le texte et le
-  bouton « Kopye mesaj la » tente le presse-papiers avec sélection manuelle en repli.
+- Le bouton « Prepare mesaj WhatsApp la » prépare le texte ; « Ouvri WhatsApp » ouvre le chat du
+  numéro confirmé avec ce texte prérempli (l'utilisateur presse lui-même Envoyer) et « Kopye mesaj la »
+  copie le texte, avec sélection manuelle en repli.
 - Les données restent fictives tant que les vrais tarifs, stocks et conditions ne sont pas confirmés
   par la boutique ; l'en-tête et chaque fiche portent la mention « Demo • Pri ak stock pou egzanp ».
 - L'aperçu public n'était pas prévu par le brief initial ; il a été déployé sur demande explicite de Georges et peut être retiré à tout moment.
